@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Training outputs, checkpoints & logs
+checkpoints/
+logs/
+wandb/
+test_results/
+test_cascade/
+runs/
+outputs/
+
+# Large model weights (keep pretrained_weight/README.md)
+pretrained_weight/*.tar
+pretrained_weight/*.pth
+pretrained_weight/*.pt
+pretrained_weight/*.npz
+pretrained_weight/*.ckpt
+
+# Environment & IDE
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

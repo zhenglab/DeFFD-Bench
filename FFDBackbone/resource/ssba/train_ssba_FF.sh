@@ -1,0 +1,13 @@
+CUDA_VISIBLE_DEVICES=0 python train.py \
+  --data_dir ../../../data/sampled_data/train/clean_data/ \
+  --output_dir ./ssba_FF_result_all_data \
+  --EXP_NAME ssba_FF_all_data \
+  --random_seed 1234 \
+  --fingerprint_length 100 \
+  --image_resolution 224 \
+  --num_epochs 20 \
+  --batch_size 128 \
+  --use_residual 0 \
+  --use_modulated 0 \
+  --fc_layers 0 \
+  --fused_conv 0

@@ -1,0 +1,50 @@
+# DeFFD-Bench unified requirements (exported from server conda env `torch1-13`)
+# Covers both FFDBackbone and ffd-bdd_v4
+# Tested with: Linux, Python 3.10.6, CUDA 11.7
+#
+# Install PyTorch and torchvision matching your CUDA version first:
+#   pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 --extra-index-url https://download.pytorch.org/whl/cu117
+
+# Core scientific & vision libraries
+numpy==1.23.1
+pandas==1.5.1
+scipy==1.9.3
+scikit-learn==1.1.3
+scikit-image==0.19.3
+Pillow==9.2.0
+albumentations==1.3.0
+opencv-python-headless==4.6.0.66
+
+# Deep learning & model utilities
+timm==0.9.2
+einops==0.5.0
+
+# Config, logging & training helpers
+omegaconf==2.2.3
+PyYAML==6.0
+easydict==1.10
+prefetch-generator==1.0.3
+tqdm==4.64.1
+matplotlib==3.6.2
+loguru==0.7.2
+dominate==2.7.0
+wandb==0.13.5
+tensorboard==2.10.1
+tensorboardX==2.5.1
+setuptools<81
+
+# ------------------------------------------------------------------
+# Optional dependencies (exact versions from `torch1-13`):
+#   Face/video preprocessing (FFDBackbone/face_process):
+#     decord==0.6.0
+#     imgaug==0.4.0
+#     imutils==0.5.4
+#     filterpy==1.4.5
+#   Trigger generation utilities (FFDBackbone/scripts):
+#     kornia==0.6.8
+#     PyWavelets==1.4.1
+#     pytorch-wavelets==1.3.0
+#   Encoder ablations (ffd-bdd_v4):
+#     facenet-pytorch==2.5.3
+#     dlib==19.24.0
+# ------------------------------------------------------------------

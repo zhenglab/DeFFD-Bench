@@ -1,0 +1,110 @@
+seed: 1234
+torch_home:
+
+mode: clean
+backdoor_method: None
+defense_method: None
+tag: release
+
+method: FaceForensics_c23
+compression: c23
+checkpoints_dir: checkpoints
+name: ${mode}_${backdoor_method}_${defense_method}_${model.params.network}_${tag}
+exam_dir: ${checkpoints_dir}/${name}
+is_aligned: True
+align_type: com
+
+transform_params:
+  image_size: 224
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+train:
+  batch_size: 64
+  num_workers: 16
+  print_info_step_freq: 10
+  save_model_interval: 10
+  max_epoches: 40
+  use_warmup: False
+  warmup_epochs: 0
+  last_epoch_max_acc: 0.0
+
+  dataset:
+    name: BD_dataset
+    params:
+      root: ../data/sampled_data/train/clean_data/
+      method: ${method}
+      split: train
+      num_segments: 8
+      cutout: True
+      is_sbi: False
+      image_size: ${transform_params.image_size}
+
+test:
+  batch_size: ${train.batch_size}
+  num_workers: ${train.num_workers}
+  dataset:
+    name: BD_dataset
+    params:
+      root: ../data/sampled_data/test/clean_data/
+      method:  ${method}
+      split: test
+      num_segments: ${train.dataset.params.num_segments}
+      cutout: True
+      is_sbi: False
+      image_size: ${transform_params.image_size}
+
+final_test:
+  batch_size: ${test.batch_size}
+  num_workers: ${test.num_workers}
+  dataset:
+    name: BD_dataset
+    params:
+      root: ../data/sampled_data/test/clean_data/
+      methods:
+        - ${method}
+      method: ${method}
+      split: test
+      is_sbi: False
+      num_segments: ${train.dataset.params.num_segments}
+      image_size: ${transform_params.image_size}
+
+model:
+  name: ViT
+  backbone: ${model.name}
+  params:
+    network: vit_base_patch16_224
+    pretrained_path: pretrained_weight/B_16-i1k-300ep-lr_0.001-aug_strong2-wd_0.1-do_0.1-sd_0.1--imagenet2012-steps_20k-lr_0.01-res_224.npz
+    image_size: ${transform_params.image_size}
+  resume:
+  only_resume_model: False
+
+optimizer:
+  type: N
+  name: lamb
+  params:
+    lr: 1e-4
+    opt: ${optimizer.name}
+    weight_decay:  0.05
+    momentum: 0.9
+    clip_mode: norm
+    layer_decay: .75
+
+loss:
+  name: CrossEntropyLoss
+  params:
+
+scheduler:
+  sched: cosine
+  lr: ${optimizer.params.lr}
+  lr_noise_pct: 0.67
+  lr_noise_std: 1.0
+  lr_cycle_mul: 1.0
+  lr_cycle_decay: 0.5
+  lr_cycle_limit: 1
+  lr_k_decay: 1.0
+  warmup_lr: 1e-6
+  min_lr: 1e-5
+  epochs: ${train.max_epoches}
+  warmup_epochs: 1
+  cooldown_epochs: 5

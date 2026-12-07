@@ -1,0 +1,16 @@
+CUDA_VISIBLE_DEVICES=0 python embed_fingerprints.py \
+    --encoder_path ./ssba_FF_result_all_data/checkpoints/ssba_FF_all_data_encoder.pth \
+    --decoder_path ./ssba_FF_result_all_data/checkpoints/ssba_FF_all_data_decoder.pth \
+    --secret Hello\
+    --data_dir ../../../data/sampled_data/train/clean_data/ \
+    --output_dir ../../../data/sampled_data/train/ssba_data/ \
+    --image_resolution 224 \
+    --identical_fingerprints \
+    --check \
+    --batch_size 64 \
+    --seed 1234 \
+    --encode_method bch \
+    --use_residual 0 \
+    --use_modulated 0 \
+    --fused_conv 0 \
+    --fc_layers 0

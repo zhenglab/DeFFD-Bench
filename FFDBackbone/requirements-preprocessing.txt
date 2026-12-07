@@ -1,0 +1,6 @@
+-r requirements.txt
+decord==0.6.0
+imgaug==0.4.0
+imutils
+filterpy
+iglovikov-helper-functions
