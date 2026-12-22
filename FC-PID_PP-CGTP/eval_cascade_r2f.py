@@ -11,7 +11,7 @@ inputs whose Stage-1 cosine is below the configured detection threshold.
 
 from sklearn.metrics import accuracy_score, confusion_matrix
 
-import test_defense_cascade as common
+import eval_cascade_f2r as common
 
 
 def calculate_reverse_t_asr(video_df, score_column, classification_threshold):

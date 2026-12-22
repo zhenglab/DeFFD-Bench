@@ -15,7 +15,7 @@ sys.path.append(os.path.join(os.path.abspath(os.path.dirname(__file__)), '..', '
 from timm.optim import create_optimizer_v2, optimizer_kwargs
 from timm.scheduler import create_scheduler
 torch.autograd.set_detect_anomaly(True)
-from engine_finetune_for_nce import train_one_epoch,test_one_epoch
+from engine_fc_pid import train_one_epoch,test_one_epoch
 args = get_params()
 setup(args)
 init_exam_dir(args)

@@ -1,5 +1,5 @@
 # DeFFD-Bench unified requirements (exported from server conda env `torch1-13`)
-# Covers both FFDBackbone and ffd-bdd_v4
+# Covers both FFD_Backdoor_Attack and FC-PID_PP-CGTP
 # Tested with: Linux, Python 3.10.6, CUDA 11.7
 #
 # Install PyTorch and torchvision matching your CUDA version first:
@@ -35,16 +35,16 @@ setuptools<81
 
 # ------------------------------------------------------------------
 # Optional dependencies (exact versions from `torch1-13`):
-#   Face/video preprocessing (FFDBackbone/face_process):
+#   Face/video preprocessing (FFD_Backdoor_Attack/face_process):
 #     decord==0.6.0
 #     imgaug==0.4.0
 #     imutils==0.5.4
 #     filterpy==1.4.5
-#   Trigger generation utilities (FFDBackbone/scripts):
+#   Trigger generation utilities (FFD_Backdoor_Attack/scripts):
 #     kornia==0.6.8
 #     PyWavelets==1.4.1
 #     pytorch-wavelets==1.3.0
-#   Encoder ablations (ffd-bdd_v4):
+#   Encoder ablations (FC-PID_PP-CGTP):
 #     facenet-pytorch==2.5.3
 #     dlib==19.24.0
 # ------------------------------------------------------------------

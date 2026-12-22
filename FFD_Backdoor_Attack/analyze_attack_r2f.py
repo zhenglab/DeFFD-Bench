@@ -3,7 +3,7 @@
 
 """Detailed reverse clean-label evaluation, target Fake=1; video level.
 
-Usage: python analyze2.py --result_dir test_results/ResNet_0/pff_1008_new_reverse_guifanhua
+Usage: python analyze_attack_r2f.py --result_dir test_results/ResNet_0/badnet
 Dependencies: pandas, numpy. No GPU, sklearn, sibling scripts, or bdauc CSVs needed.
 Raw CSV label remains the semantic class (Real=0, Fake=1).
 BD-AUC uses Clean Real vs Poisoned Real, with separate bd_label=0/1.

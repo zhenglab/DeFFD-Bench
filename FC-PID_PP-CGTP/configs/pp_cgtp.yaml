@@ -2,11 +2,11 @@ seed: 1234
 torch_home:
 
 mode: attack
-backdoor_method: ctrl
+backdoor_method: badnet
 
 defense_method: None
 tag: release
-label:  1109
+label: pp_cgtp
 
 method: FaceForensics_c23
 compression: c23

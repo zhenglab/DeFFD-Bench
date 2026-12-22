@@ -3,8 +3,8 @@
 Official PyTorch implementation of **DeFFD-Bench**: *Poison Detection and Purification: Face-Centric Backdoor Defense for Face Forgery Detection*.
 
 This repository provides a unified open-source codebase for Face Forgery Detection (FFD) backdoor research, consisting of:
-- **`FFDBackbone/`**: Clean and poisoned FFD model training across **4 backbones** (ResNet-50, EfficientNet-B0, ViT-B/16, FaceBEiT) and **16 backdoor attacks** (68 FFD models in total), together with intra-/cross-dataset attack evaluation (**Clean-AUC**, **BD-AUC**, and **T-ASR**).
-- **`ffd-bdd_v4/`**: Face-centric backdoor defense framework combining **FC-PID** (*Face-Centric Poisoned Image Detection*, gray-box) and **PP-CGTP** (*Pseudo-Poisoning and Clean-Guided Trigger Purification*, black-box), supporting standalone and cascaded evaluation.
+- **`FFD_Backdoor_Attack/`**: Clean and poisoned FFD model training across **4 backbones** (ResNet-50, EfficientNet-B0, ViT-B/16, FaceBEiT) and **16 backdoor attacks** (68 FFD models in total), together with intra-/cross-dataset attack evaluation (**Clean-AUC**, **BD-AUC**, and **T-ASR**).
+- **`FC-PID_PP-CGTP/`**: Face-centric backdoor defense framework combining **FC-PID** (*Face-Centric Poisoned Image Detection*, gray-box) and **PP-CGTP** (*Pseudo-Poisoning and Clean-Guided Trigger Purification*, black-box), supporting standalone and cascaded evaluation.
 
 ---
 
@@ -39,8 +39,8 @@ pip install -r requirements.txt
 ```
 
 Optional dependencies:
-- Face/video preprocessing (`FFDBackbone/face_process/`): `pip install -r FFDBackbone/requirements-preprocessing.txt`
-- Encoder ablations (`ffd-bdd_v4/` with FaceNet/dlib): `pip install -r ffd-bdd_v4/requirements-ablations.txt`
+- Face/video preprocessing (`FFD_Backdoor_Attack/face_process/`): `pip install -r FFD_Backdoor_Attack/requirements-preprocessing.txt`
+- Encoder ablations (`FC-PID_PP-CGTP/` with FaceNet/dlib): `pip install -r FC-PID_PP-CGTP/requirements-ablations.txt`
 
 ### 2. Data Preparation
 
@@ -77,18 +77,18 @@ Filename convention: `{Clean|Poisoned}-{Dataset}-{Method}-{VideoID}-{FrameIndex}
 ├── original_sequences/youtube/c23/videos/<video_id>/frame/<frame_idx>.png
 └── manipulated_sequences/<method>/c23/videos/<video_pair>/frame/<frame_idx>.png
 ```
-See `ffd-bdd_v4/docs/DATA_LAYOUT.md` for full details.
+See `FC-PID_PP-CGTP/docs/DATA_LAYOUT.md` for full details.
 
 ---
 
 ## Training
 
-### 1. Clean & Poisoned FFD Model Training (`FFDBackbone/`)
+### 1. Clean & Poisoned FFD Model Training (`FFD_Backdoor_Attack/`)
 
 Hyperparameters follow the paper: `batch_size=64`, LAMB optimizer, `lr=5e-5` with cosine decay, **10 epochs** for FaceBEiT and **40 epochs** for ResNet-50 / EfficientNet-B0 / ViT-B/16.
 
 ```bash
-cd FFDBackbone
+cd FFD_Backdoor_Attack
 
 # Train a poisoned FaceBEiT model (e.g., BadNet)
 CUDA_VISIBLE_DEVICES=0 bash scripts/train.sh \
@@ -103,14 +103,14 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/train.sh \
 - For **clean** training, set `--mode clean --backdoor_method None` and point `--train.dataset.params.root` to clean images.
 - For other backbones, switch `-c` to `configs/train/resnet50.yaml`, `configs/train/efficientnet_b0.yaml`, or `configs/train/vit_b_16.yaml`.
 - For multi-GPU training, set `NPROC_PER_NODE=<num_gpus>` and `CUDA_VISIBLE_DEVICES=0,1,...`.
-- Checkpoints are saved under `FFDBackbone/checkpoints/<experiment>/ckpt/`.
+- Checkpoints are saved under `FFD_Backdoor_Attack/checkpoints/<experiment>/ckpt/`.
 
-### 2. Stage 1: FC-PID Training (`ffd-bdd_v4/`)
+### 2. Stage 1: FC-PID Training (`FC-PID_PP-CGTP/`)
 
 Trained on trusted clean face images only (`batch_size=128`, LAMB, `lr=1e-4`, cosine decay, **30 epochs**).
 
 ```bash
-cd ffd-bdd_v4
+cd FC-PID_PP-CGTP
 
 CUDA_VISIBLE_DEVICES=0 bash scripts/train_fc_pid.sh \
   --backdoor_method badnet \
@@ -120,12 +120,12 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/train_fc_pid.sh \
   --test.dataset.params.root ../data/datasets_processed_8frames
 ```
 
-### 3. Stage 2: PP-CGTP Training (`ffd-bdd_v4/`)
+### 3. Stage 2: PP-CGTP Training (`FC-PID_PP-CGTP/`)
 
 Trained on trusted clean face images only (LAMB, `lr=1e-4`, cosine decay, **50 epochs**; override `--train.batch_size 128` on A100 or adjust for GPU memory).
 
 ```bash
-cd ffd-bdd_v4
+cd FC-PID_PP-CGTP
 
 CUDA_VISIBLE_DEVICES=0 bash scripts/train_pp_cgtp.sh \
   --backdoor_method badnet \
@@ -141,13 +141,13 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/train_pp_cgtp.sh \
 
 ## Evaluation & Inference
 
-### 1. Attack Evaluation (`FFDBackbone/`)
+### 1. Attack Evaluation (`FFD_Backdoor_Attack/`)
 
 ```bash
-cd FFDBackbone
+cd FFD_Backdoor_Attack
 
 # Forward (F->R) attack evaluation
-python test_v2.py \
+python eval_attack_f2r.py \
   --model_name BEiT_v2 \
   --attack_name badnet \
   --clean_ckpt /path/to/clean_ffd.tar \
@@ -158,15 +158,15 @@ python test_v2.py \
   --batch_size 32 --num_workers 4
 
 # Compute Clean-AUC, BD-AUC, and T-ASR
-python analyze.py --result_dir test_results/BEiT_v2_0/badnet
+python analyze_attack_f2r.py --result_dir test_results/BEiT_v2_0/badnet
 ```
 
-For reverse ($R \rightarrow F$) attacks, use `test_v3.py` and `analyze2.py`.
+For reverse ($R \rightarrow F$) attacks, use `eval_attack_r2f.py` and `analyze_attack_r2f.py`.
 
-### 2. Defense & Cascade Evaluation (`ffd-bdd_v4/`)
+### 2. Defense & Cascade Evaluation (`FC-PID_PP-CGTP/`)
 
 ```bash
-cd ffd-bdd_v4
+cd FC-PID_PP-CGTP
 
 CUDA_VISIBLE_DEVICES=0 bash scripts/evaluate_cascade.sh \
   --attack_name badnet \
@@ -182,7 +182,7 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/evaluate_cascade.sh \
 ```
 
 - `--routing_level video` (default) averages frame cosine similarity per video before routing; use `--routing_level frame` for image-level gating (default threshold $\tau = 0.5$).
-- For reverse ($R \rightarrow F$) defense evaluation, use `test_defense_cascade_r.py`.
+- For reverse ($R \rightarrow F$) defense evaluation, use `eval_cascade_r2f.py`.
 - Run unit tests: `python -m unittest discover -s tests -v`.
 
 ---

@@ -4,7 +4,7 @@ seed: 1234
 torch_home:
 
 mode: attack
-backdoor_method: ctrl
+backdoor_method: badnet
 
 defense_method: None
 tag: release

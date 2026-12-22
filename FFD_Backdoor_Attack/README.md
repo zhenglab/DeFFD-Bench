@@ -1,4 +1,4 @@
-# FFDBackbone
+# FFD_Backdoor_Attack
 
 Clean and poisoned face forgery detection model training, attack evaluation and data preparation for DeFFD-Bench.
 
@@ -51,17 +51,17 @@ The example wrapper runs one process with `torchrun --standalone`. Set `NPROC_PE
 ## Attack evaluation
 
 ```bash
-python test_v2.py --model_name BEiT_v2 --attack_name badnet \
+python eval_attack_f2r.py --model_name BEiT_v2 --attack_name badnet \
   --clean_ckpt /path/to/clean_ffd.tar \
   --poisoned_ckpt /path/to/poisoned_ffd.tar \
   --clean_data_dir /path/to/clean_test \
   --poisoned_data_dir /path/to/badnet_test \
   --save_dir test_results --batch_size 32 --num_workers 4
 
-python analyze.py --result_dir test_results/BEiT_v2_0/badnet
+python analyze_attack_f2r.py --result_dir test_results/BEiT_v2_0/badnet
 ```
 
-`test_v2.py` is the forward Fake-to-Real evaluator. `test_v3.py` and `analyze2.py` retain the reverse-direction workflow. Read `--help` and use matching original/triggered data; legacy analyses include additional exploratory statistics. The defense project's `test_defense_cascade.py` explicitly defines a shared original-model clean-correct cohort for before/after T-ASR comparisons.
+`eval_attack_f2r.py` is the forward Fake-to-Real evaluator. `eval_attack_r2f.py` and `analyze_attack_r2f.py` retain the reverse-direction workflow. Read `--help` and use matching original/triggered data; legacy analyses include additional exploratory statistics. The defense project's `eval_cascade_f2r.py` explicitly defines a shared original-model clean-correct cohort for before/after T-ASR comparisons.
 
 ## Resources and release status
 

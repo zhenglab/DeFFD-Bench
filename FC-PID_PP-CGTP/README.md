@@ -6,7 +6,7 @@ Face-Centric Poisoned Image Detection and Pseudo-Poisoning / Clean-Guided Trigge
 
 Use Linux, Python 3.10 and a matching PyTorch/torchvision CUDA build, then install `requirements.txt`. Optional encoder ablations use `requirements-ablations.txt`. The supplied archives do not establish a fully locked paper environment.
 
-Obtain a clean/poisoned FFD model from the sibling `FFDBackbone` project or its external attack pipeline. Place the attacked FFD checkpoint, ArcFace weights and MAE initialization weights in `pretrained_weight/`, or pass explicit paths. Each defense must match the attacked model; a checkpoint from one attack must not be silently substituted for another. See `pretrained_weight/README.md` and the parent interface document.
+Obtain a clean/poisoned FFD model from the sibling `FFD_Backdoor_Attack` project or its external attack pipeline. Place the attacked FFD checkpoint, ArcFace weights and MAE initialization weights in `pretrained_weight/`, or pass explicit paths. Each defense must match the attacked model; a checkpoint from one attack must not be silently substituted for another. See `pretrained_weight/README.md` and the parent interface document.
 
 ## Stage 1: FC-PID training
 
@@ -19,7 +19,7 @@ bash scripts/train_fc_pid.sh \
   --test.dataset.params.root /path/to/datasets_processed_8frames
 ```
 
-The default configuration is `configs/arcface_distance_for_nce.yaml`. It uses `Image_dataset` and `Image_dataset_test`, which consume cropped per-video frame directories and FF++ split JSON files. This is a different layout from the flat attack evaluation data. See `docs/DATA_LAYOUT.md` for exact paths. Training uses trusted clean faces; original triggers are not used for detector training. Checkpoints go to `checkpoints/<experiment>/ckpt/`.
+The default configuration is `configs/fc_pid.yaml`. It uses `Image_dataset` and `Image_dataset_test`, which consume cropped per-video frame directories and FF++ split JSON files. This is a different layout from the flat attack evaluation data. See `docs/DATA_LAYOUT.md` for exact paths. Training uses trusted clean faces; original triggers are not used for detector training. Checkpoints go to `checkpoints/<experiment>/ckpt/`.
 
 ## Stage 2: PP-CGTP training
 
@@ -34,7 +34,7 @@ bash scripts/train_pp_cgtp.sh \
   --test.dataset.params.root /path/to/datasets_processed_8frames
 ```
 
-The default configuration is `configs/arcface_distance_for_sub.yaml`, and its model is `ArcFaceDistanceVarSubPath_maefrozen`. The constructor now uses the configured attacked FFD, FC-PID and MAE paths. The tensor/module names are retained for compatibility with existing checkpoints. The original training losses and forward operations were not rewritten. The separately retained MAE teacher/poison ablation files remain optional workflows.
+The default configuration is `configs/pp_cgtp.yaml`, and its model is `ArcFaceDistanceVarSubPath_maefrozen`. The constructor now uses the configured attacked FFD, FC-PID and MAE paths. The tensor/module names are retained for compatibility with existing checkpoints. The original training losses and forward operations were not rewritten. The separately retained MAE teacher/poison ablation files remain optional workflows.
 
 ## Joint evaluation of original FFD, detector, purification and cascade
 
@@ -55,7 +55,7 @@ This entry point runs without `torchrun`, on `--device cuda:0` by default. `--ro
 
 The evaluation computes standalone Stage 2 for all images, then selects the cascaded output by the FC-PID gate. Consequently this benchmarking script does not measure the runtime savings of a deployed selective-only purification pipeline. It exports frame/video CSV files and a JSON metric report under `<save_dir>/<attack_name>/`.
 
-Clean inputs satisfy cosine >= threshold. For T-ASR, the original attacked FFD's correctly classified clean source samples define a common cohort for the original, purification-only and cascade outputs. Missing pairs are counted. The reverse evaluator is `test_defense_cascade_r.py` with the same resource arguments; `test_defense_cascade3.py` additionally retains visualization functionality. Legacy standalone evaluators `test_for_nce.py` and `test_for_sub*.py` are retained for existing result formats.
+Clean inputs satisfy cosine >= threshold. For T-ASR, the original attacked FFD's correctly classified clean source samples define a common cohort for the original, purification-only and cascade outputs. Missing pairs are counted. The reverse evaluator is `eval_cascade_r2f.py` with the same resource arguments; Legacy standalone evaluators `eval_fc_pid.py` and `eval_pp_cgtp.py` are retained for existing result formats.
 
 ## Checks and publication scope
 
